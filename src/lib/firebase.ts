@@ -1,0 +1,202 @@
+import { initializeApp, type FirebaseApp } from "firebase/app";
+import {
+  getAI,
+  getGenerativeModel,
+  GoogleAIBackend,
+  InferenceMode,
+  Schema,
+  type GenerativeModel,
+} from "firebase/ai";
+import {
+  initializeAppCheck,
+  ReCaptchaV3Provider,
+  type AppCheck,
+} from "firebase/app-check";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  type Auth,
+  type User,
+} from "firebase/auth";
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  serverTimestamp,
+  type Firestore,
+} from "firebase/firestore";
+
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as string | undefined,
+  messagingSenderId: import.meta.env
+    .VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID as string | undefined,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID as string | undefined,
+};
+
+export function isFirebaseConfigured(): boolean {
+  return Boolean(
+    firebaseConfig.apiKey &&
+      firebaseConfig.projectId &&
+      firebaseConfig.appId &&
+      firebaseConfig.apiKey !== "REPLACE_ME",
+  );
+}
+
+let app: FirebaseApp | null = null;
+let appCheck: AppCheck | null = null;
+let auth: Auth | null = null;
+let db: Firestore | null = null;
+
+export function getFirebaseApp(): FirebaseApp {
+  if (!isFirebaseConfigured()) {
+    throw new Error(
+      "Firebase is not configured. Copy .env.example → .env.local and fill Spark project keys (no billing).",
+    );
+  }
+  if (!app) {
+    app = initializeApp(firebaseConfig);
+
+    const siteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY as
+      | string
+      | undefined;
+    const debugToken = import.meta.env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN as
+      | string
+      | undefined;
+
+    // App Check: classic reCAPTCHA v3 (free) — not Enterprise / Fraud Defense.
+    if (typeof self !== "undefined" && debugToken) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (self as any).FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken;
+    }
+    if (siteKey) {
+      appCheck = initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(siteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    }
+
+    auth = getAuth(app);
+    // Offline-first board: IndexedDB persistence + multi-tab manager.
+    db = initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
+  }
+  return app;
+}
+
+export function getFirebaseAuth(): Auth {
+  getFirebaseApp();
+  return auth!;
+}
+
+export function getDb(): Firestore {
+  getFirebaseApp();
+  return db!;
+}
+
+export function watchAuth(cb: (user: User | null) => void): () => void {
+  return onAuthStateChanged(getFirebaseAuth(), cb);
+}
+
+export async function signInWithGoogle(): Promise<User> {
+  const provider = new GoogleAuthProvider();
+  const result = await signInWithPopup(getFirebaseAuth(), provider);
+  return result.user;
+}
+
+export async function signOutUser(): Promise<void> {
+  await signOut(getFirebaseAuth());
+}
+
+export function getHybridModel(
+  mode: (typeof InferenceMode)[keyof typeof InferenceMode] = InferenceMode.PREFER_ON_DEVICE,
+  options?: {
+    responseMimeType?: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    responseSchema?: any;
+  },
+): GenerativeModel {
+  const firebaseApp = getFirebaseApp();
+  const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
+  return getGenerativeModel(ai, {
+    mode,
+    ...(options?.responseMimeType || options?.responseSchema
+      ? {
+          generationConfig: {
+            responseMimeType: options.responseMimeType,
+            responseSchema: options.responseSchema,
+          },
+        }
+      : {}),
+  });
+}
+
+/** JSON schema for Snap-a-Flyer structured events. */
+export const flyerEventSchema = Schema.object({
+  properties: {
+    events: Schema.array({
+      items: Schema.object({
+        properties: {
+          title: Schema.string(),
+          date: Schema.string({
+            description: "ISO date YYYY-MM-DD if known, else empty",
+          }),
+          time: Schema.string({
+            description: "Local time range or start, else empty",
+          }),
+          place: Schema.string(),
+          whatToBring: Schema.string(),
+          notes: Schema.string(),
+        },
+        optionalProperties: ["whatToBring", "notes", "date", "time", "place"],
+      }),
+    }),
+  },
+});
+
+export type BoardItemType = "note" | "list" | "event";
+
+export type BoardItem = {
+  id: string;
+  type: BoardItemType;
+  title: string;
+  body: string;
+  createdBy: string;
+  createdAtMs: number;
+};
+
+export {
+  InferenceMode,
+  Schema,
+  appCheck,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  serverTimestamp,
+};
