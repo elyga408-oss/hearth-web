@@ -9,13 +9,15 @@ import {
 } from "firebase/ai";
 import {
   initializeAppCheck,
-  ReCaptchaV3Provider,
+  ReCaptchaEnterpriseProvider,
   type AppCheck,
 } from "firebase/app-check";
 import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   onAuthStateChanged,
   type Auth,
@@ -80,14 +82,16 @@ export function getFirebaseApp(): FirebaseApp {
       | string
       | undefined;
 
-    // App Check: classic reCAPTCHA v3 (free) — not Enterprise / Fraud Defense.
+    // App Check: Fraud Defense / reCAPTCHA Enterprise SCORE key.
+    // Classic reCAPTCHA App Check onboarding is closed (Google Q3 2024+); use a
+    // localhost SCORE key from Cloud Fraud Defense + ReCaptchaEnterpriseProvider.
     if (typeof self !== "undefined" && debugToken) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (self as any).FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken;
     }
     if (siteKey) {
       appCheck = initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(siteKey),
+        provider: new ReCaptchaEnterpriseProvider(siteKey),
         isTokenAutoRefreshEnabled: true,
       });
     }
@@ -117,10 +121,43 @@ export function watchAuth(cb: (user: User | null) => void): () => void {
   return onAuthStateChanged(getFirebaseAuth(), cb);
 }
 
-export async function signInWithGoogle(): Promise<User> {
+export async function signInWithGoogle(): Promise<User | null> {
   const provider = new GoogleAuthProvider();
-  const result = await signInWithPopup(getFirebaseAuth(), provider);
-  return result.user;
+  provider.setCustomParameters({ prompt: "select_account" });
+  const a = getFirebaseAuth();
+  try {
+    // If the popup is blocked or hangs (Chrome storage partitioning), fall back to a full-page redirect.
+    const result = await Promise.race([
+      signInWithPopup(a, provider),
+      new Promise<never>((_, rej) =>
+        setTimeout(() => rej(Object.assign(new Error("popup-timeout"), { code: "auth/popup-timeout" })), 20000),
+      ),
+    ]);
+    return result.user;
+  } catch (e) {
+    const code = (e as { code?: string })?.code || "";
+    console.warn("[Hearth] popup sign-in failed:", code, e);
+    if (
+      code === "auth/popup-blocked" ||
+      code === "auth/popup-timeout" ||
+      code === "auth/cancelled-popup-request" ||
+      code === "auth/web-storage-unsupported" ||
+      code === "auth/operation-not-supported-in-this-environment"
+    ) {
+      await signInWithRedirect(a, provider);
+      return null;
+    }
+    throw e;
+  }
+}
+
+export async function finishRedirectSignIn(): Promise<void> {
+  try {
+    await getRedirectResult(getFirebaseAuth());
+  } catch (e) {
+    console.warn("[Hearth] redirect sign-in failed:", e);
+    throw e;
+  }
 }
 
 export async function signOutUser(): Promise<void> {

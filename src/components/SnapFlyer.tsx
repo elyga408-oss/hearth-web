@@ -39,6 +39,21 @@ function fileToInlineData(file: File): Promise<{ mimeType: string; data: string 
   });
 }
 
+/** Models sometimes wrap JSON in ``` fences even with responseMimeType=json. */
+function parseJsonLoose(text: string): unknown {
+  const trimmed = text.trim();
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fenced?.[1]) return JSON.parse(fenced[1].trim());
+    const start = trimmed.indexOf("{");
+    const end = trimmed.lastIndexOf("}");
+    if (start >= 0 && end > start) return JSON.parse(trimmed.slice(start, end + 1));
+    throw new Error("Flyer response was not valid JSON");
+  }
+}
+
 export function SnapFlyer() {
   const configured = isFirebaseConfigured();
   const [file, setFile] = useState<File | null>(null);
@@ -86,8 +101,13 @@ export function SnapFlyer() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const rawSource = (result.response as any).inferenceSource as unknown;
       setSource(mapSource(rawSource));
-      const parsed = JSON.parse(text) as { events?: FlyerEvent[] };
-      setEvents(Array.isArray(parsed.events) ? parsed.events : []);
+      const parsed = parseJsonLoose(text) as { events?: FlyerEvent[] } | FlyerEvent[];
+      const events = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed.events)
+          ? parsed.events
+          : [];
+      setEvents(events);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Flyer extract failed");
     } finally {

@@ -67,8 +67,8 @@ Open the same page in a browser **without** Gemini Nano (or before the model fin
 - [x] App Check via classic `ReCaptchaV3Provider` (+ debug token for local)
 - [x] Family Board (Auth Google + Firestore offline cache + per-family rules)
 - [x] Snap-a-Flyer started (photo → JSON schema events, `PREFER_ON_DEVICE` + badge)
-- [ ] Outage Card / Private Check-in / Weekly Recap
-- [ ] Remote Config
+- [x] Outage Card / Private Check-in / Weekly Recap
+- [x] Remote Config (defaults in code; console params optional)
 - [ ] PWA service worker + Hosting
 
 ## Console checklist (Liz, Spark only — no billing)

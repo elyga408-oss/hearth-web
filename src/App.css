@@ -405,6 +405,74 @@ textarea {
   font-size: 0.78rem;
 }
 
+.binder-text {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 0.95rem;
+  background: #fffdf9;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+  max-height: 280px;
+  overflow: auto;
+}
+
+.checkin-list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.checkin-list li {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf9;
+}
+
+.checkin-list time {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.checkin-list p {
+  margin: 0;
+}
+
+.fridge-body {
+  margin: 0;
+  white-space: pre-wrap;
+  font: inherit;
+  color: var(--ink);
+}
+
+@media print {
+  .hero,
+  .foot,
+  .actions,
+  .hint,
+  .callout,
+  .panel:not(.recap-panel) {
+    display: none !important;
+  }
+
+  .recap-panel {
+    box-shadow: none;
+    border: none;
+  }
+
+  .fridge-sheet {
+    border: none;
+    background: white;
+  }
+}
+
 .foot {
   margin-top: 1.5rem;
   font-size: 0.82rem;

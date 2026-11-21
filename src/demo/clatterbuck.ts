@@ -12,6 +12,37 @@ export const DEMO_FAMILY = {
   ],
   samplePrompt:
     "The Clatterbucks need a 2-sentence kitchen reminder: school book fair is Friday 3–6pm in the cafeteria, and Pepper still owes Otis one dishwasher night. Keep it warm and practical.",
+  /** Outage Card binder — fake household facts only. No medical advice. */
+  binderText: `THE CLATTERBUCK FAMILY BINDER (demo — fictional)
+
+Emergency contacts
+- June Clatterbuck (parent): 555-0142
+- Otis Clatterbuck (parent): 555-0198
+- Neighbor Ms. Alvarez (next door, blue door): 555-0166
+- Building super: 555-0101
+
+House map
+- Spare key: under the blue planter by the back steps
+- Breaker panel: garage, left wall, gray metal door
+- Water shut-off: basement stairs, red wheel valve on the right
+- Gas shut-off: outside meter, left of the driveway (wrench in garage hook)
+- Fire extinguisher: kitchen pantry, bottom shelf
+
+Wi‑Fi down checklist
+1. Check the modem lights (living-room shelf by the TV)
+2. Power-cycle modem: unplug 30 seconds, plug back in
+3. If still down: use phone hotspot named "PepperHotspot" (password on fridge sticky)
+4. Board notes stay on this device and sync when Wi‑Fi returns
+
+Medication schedule reminders (times only — not medical advice)
+- June: evening vitamins after dinner (reminder only)
+- Moss: inhaler backpack check before school (reminder only)
+
+Outage comfort
+- Flashlights: junk drawer + garage workbench
+- Candles: dining cabinet (never leave unattended)
+- Charged power bank: June's tote bag
+`,
   boardSeed: [
     {
       id: "seed-note-1",

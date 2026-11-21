@@ -4,6 +4,7 @@ import { DEMO_FAMILY } from "../demo/clatterbuck";
 import {
   isFirebaseConfigured,
   signInWithGoogle,
+  finishRedirectSignIn,
   signOutUser,
   watchAuth,
   type BoardItem,
@@ -36,6 +37,9 @@ export function FamilyBoard() {
 
   useEffect(() => {
     if (!configured) return;
+    finishRedirectSignIn().catch((e) =>
+      setError(`Sign-in failed: ${(e as { code?: string })?.code || (e as Error)?.message}`),
+    );
     return watchAuth((u) => setUser(u));
   }, [configured]);
 
@@ -85,7 +89,9 @@ export function FamilyBoard() {
     try {
       await signInWithGoogle();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Google sign-in failed");
+      console.warn("[Hearth] sign-in error", e);
+      const code = (e as { code?: string })?.code;
+      setError(`Sign-in failed${code ? ` (${code})` : ""}: ${e instanceof Error ? e.message : "unknown error"}`);
     } finally {
       setBusy(false);
     }

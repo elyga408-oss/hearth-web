@@ -1,6 +1,10 @@
 import { HelloHybrid } from "./components/HelloHybrid";
 import { FamilyBoard } from "./components/FamilyBoard";
 import { SnapFlyer } from "./components/SnapFlyer";
+import { OutageCard } from "./components/OutageCard";
+import { PrivateCheckin } from "./components/PrivateCheckin";
+import { WeeklyRecap } from "./components/WeeklyRecap";
+import { RemoteConfigPanel } from "./components/RemoteConfigPanel";
 import { DEMO_FAMILY } from "./demo/clatterbuck";
 import "./App.css";
 
@@ -26,6 +30,10 @@ export default function App() {
         <HelloHybrid />
         <FamilyBoard />
         <SnapFlyer />
+        <OutageCard />
+        <PrivateCheckin />
+        <WeeklyRecap />
+        <RemoteConfigPanel />
       </main>
       <footer className="foot">
         #BuildHybridAI · Firebase AI Logic hybrid · Spark plan · Apache-2.0
