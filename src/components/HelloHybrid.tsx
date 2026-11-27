@@ -86,7 +86,7 @@ export function HelloHybrid() {
 
       {!configured && (
         <div className="callout warn">
-          <strong>Firebase not configured yet.</strong> Liz: create a Spark
+          <strong>Firebase not configured yet.</strong> Create a Spark
           project (no billing), copy <code>.env.example</code> →{" "}
           <code>.env.local</code>, then restart <code>npm run dev</code>.
         </div>
