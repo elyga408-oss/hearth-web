@@ -30,7 +30,7 @@ Every answer shows a badge: **on this computer** or **cloud**, from `response.in
 ```bash
 cd hearth-web
 cp .env.example .env.local
-# Fill Spark project keys (Liz / elyga408 Google account)
+# Fill in your own Firebase Spark project keys
 npm install
 npm run dev
 ```
@@ -48,8 +48,8 @@ Open the same page in a browser **without** Gemini Nano (or before the model fin
 
 ## AI tools used while building
 
-- **Cursor** (Composer / agent coding on Liz’s Mac)
-- Endymion (Grok Bot) — plan, review, video, Devpost (planned)
+- **Cursor** (Composer / agent coding)
+- Grok Bot — planning, review, demo video, write-up
 - Firebase documentation / AI Logic hybrid guides
 
 ## Hard rules we follow
@@ -58,7 +58,7 @@ Open the same page in a browser **without** Gemini Nano (or before the model fin
 2. App Check on.
 3. Spark plan — never add billing.
 4. No real family data.
-5. No public push / Hosting deploy / Devpost submit without Liz’s OK.
+5. No deploys or submissions without the owner's OK.
 
 ## Status
 
@@ -71,10 +71,10 @@ Open the same page in a browser **without** Gemini Nano (or before the model fin
 - [x] Remote Config (defaults in code; console params optional)
 - [ ] PWA service worker + Hosting
 
-## Console checklist (Liz, Spark only — no billing)
+## Console checklist (Spark only — no billing)
 
 1. Authentication → enable **Google** sign-in.
-2. Firestore → create database (production mode) → paste `firestore.rules` (do not deploy from CI without Liz OK).
+2. Firestore → create database (production mode) → paste `firestore.rules` (do not deploy from CI without owner OK).
 3. App Check → register **reCAPTCHA** (classic v3 site key + secret), not Fraud Defense / Enterprise.
 
 ## License
