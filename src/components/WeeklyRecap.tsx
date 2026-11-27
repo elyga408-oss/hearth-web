@@ -14,6 +14,15 @@ function mapSource(raw: unknown): Source {
   return "unknown";
 }
 
+/** The sheet is shown and printed as plain text, so drop Markdown symbols. */
+function toPlainText(md: string): string {
+  return md
+    .replace(/^\s*#{1,6}\s+/gm, "")
+    .replace(/^\s*[*+-]\s+/gm, "• ")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\*(.+?)\*/g, "$1");
+}
+
 /**
  * Feature 6 — Weekly Recap + printable fridge sheet.
  * PREFER_IN_CLOUD so judges see a polished cloud summary; badge still honest.
@@ -53,7 +62,7 @@ export function WeeklyRecap() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const rawSource = (result.response as any).inferenceSource as unknown;
       setSource(mapSource(rawSource));
-      setRecap(text);
+      setRecap(toPlainText(text));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Recap failed");
     } finally {

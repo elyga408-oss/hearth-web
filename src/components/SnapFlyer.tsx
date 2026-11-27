@@ -54,6 +54,26 @@ function parseJsonLoose(text: string): unknown {
   }
 }
 
+/** On-device models can ignore the schema and rename keys (event, location, ...). */
+function normalizeEvent(item: unknown): FlyerEvent {
+  const o = (item ?? {}) as Record<string, unknown>;
+  const pick = (...keys: string[]) => {
+    for (const k of keys) {
+      const v = o[k];
+      if (typeof v === "string" && v.trim()) return v.trim();
+    }
+    return "";
+  };
+  return {
+    title: pick("title", "event", "event_name", "eventName", "name"),
+    date: pick("date"),
+    time: pick("time"),
+    place: pick("place", "location", "venue"),
+    whatToBring: pick("whatToBring", "what_to_bring", "bring", "payment_method").replace(/^bring:?\s+/i, ""),
+    notes: pick("notes", "note", "description"),
+  };
+}
+
 export function SnapFlyer() {
   const configured = isFirebaseConfigured();
   const [file, setFile] = useState<File | null>(null);
@@ -91,7 +111,9 @@ export function SnapFlyer() {
           type: "text",
           text:
             "You are helping the Clatterbuck family. Read this school/community flyer photo. " +
-            "Extract every event as structured JSON. If a field is unknown, use an empty string. " +
+            "Extract every event as structured JSON. " +
+            'Return {"events": [...]} using exactly these keys: title, date, time, place, whatToBring, notes. ' +
+            "If a field is unknown, use an empty string. " +
             "Be concise and practical.",
         },
         { type: "inlineData", inlineData: inline },
@@ -107,7 +129,7 @@ export function SnapFlyer() {
         : Array.isArray(parsed.events)
           ? parsed.events
           : [];
-      setEvents(events);
+      setEvents(events.map(normalizeEvent));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Flyer extract failed");
     } finally {
