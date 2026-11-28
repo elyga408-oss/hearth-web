@@ -162,16 +162,17 @@ export function PrivateCheckin() {
   }
 
   return (
-    <section className="panel">
+    <section id="private" className="panel">
       <header className="panel-head">
         <div>
-          <p className="eyebrow">Feature 5 · Private Check-in</p>
-          <h2>Notes that never leave the device</h2>
-          <p className="lede">
+          <p className="eyebrow">Private check-in</p>
+          <h2>Notes that never leave this computer</h2>
+          <p className="plain">For the worries you don’t want on a server. Never sent to the cloud.</p>
+          <details className="how"><summary>How it works</summary><p className="lede">
             Journal-style notes in <code>localStorage</code> only. Digests use{" "}
             <code>ONLY_ON_DEVICE</code>. If Nano isn’t here, Hearth refuses —
             never a silent cloud send.
-          </p>
+          </p></details>
         </div>
         <InferenceBadge source={source} />
       </header>
@@ -262,7 +263,7 @@ export function PrivateCheckin() {
         </ul>
       )}
 
-      <p className="hint">
+      <p className="hint tech">
         Privacy router: without Nano, the digest button fails closed. Notes are
         never written to Firestore.
       </p>

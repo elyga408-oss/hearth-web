@@ -138,15 +138,16 @@ export function SnapFlyer() {
   }
 
   return (
-    <section className="panel">
+    <section id="flyer" className="panel">
       <header className="panel-head">
         <div>
-          <p className="eyebrow">Feature 3 · Snap-a-Flyer</p>
-          <h2>Photo in → events out</h2>
-          <p className="lede">
+          <p className="eyebrow">Snap a flyer</p>
+          <h2>Photo in, events out</h2>
+          <p className="plain">Snap the school flyer and Hearth pulls out the dates.</p>
+          <details className="how"><summary>How it works</summary><p className="lede">
             Structured JSON via Firebase AI Logic hybrid (
             <code>PREFER_ON_DEVICE</code>). Badge shows where the extract ran.
-          </p>
+          </p></details>
         </div>
         <InferenceBadge source={source} />
       </header>
@@ -180,8 +181,9 @@ export function SnapFlyer() {
           className="btn primary"
           disabled={!configured || busy || !file}
           onClick={extract}
+          aria-busy={busy}
         >
-          {busy ? "Reading flyer…" : "Extract events"}
+          {busy ? "Reading your flyer…" : "Find the events"}
         </button>
       </div>
 

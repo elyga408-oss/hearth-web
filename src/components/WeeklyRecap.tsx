@@ -75,15 +75,16 @@ export function WeeklyRecap() {
   }
 
   return (
-    <section className="panel recap-panel">
+    <section id="recap" className="panel recap-panel">
       <header className="panel-head">
         <div>
-          <p className="eyebrow">Feature 6 · Weekly Recap</p>
-          <h2>Fridge sheet</h2>
-          <p className="lede">
+          <p className="eyebrow">Fridge sheet</p>
+          <h2>This week, on one page</h2>
+          <p className="plain">A printable summary of the week’s board.</p>
+          <details className="how"><summary>How it works</summary><p className="lede">
             Cloud-preferred summary of this week’s board (
             <code>PREFER_IN_CLOUD</code>) plus a printable one-pager.
-          </p>
+          </p></details>
         </div>
         <InferenceBadge source={source} />
       </header>

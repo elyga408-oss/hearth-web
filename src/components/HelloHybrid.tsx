@@ -71,15 +71,16 @@ export function HelloHybrid() {
   }
 
   return (
-    <section className="panel">
+    <section id="ask" className="panel">
       <header className="panel-head">
         <div>
-          <p className="eyebrow">Feature 1 · Hello hybrid</p>
+          <p className="eyebrow">Everyday help</p>
           <h2>Ask Hearth</h2>
-          <p className="lede">
+          <p className="plain">Quick help for the family, answered on this computer when it can.</p>
+          <details className="how"><summary>How it works</summary><p className="lede">
             One prompt through Firebase AI Logic. Badge shows whether the answer
             ran <strong>on this computer</strong> or in the <strong>cloud</strong>.
-          </p>
+          </p></details>
         </div>
         <InferenceBadge source={source} />
       </header>
@@ -144,7 +145,7 @@ export function HelloHybrid() {
         </article>
       )}
 
-      <p className="hint">
+      <p className="hint tech">
         Chrome on-device: enable{" "}
         <code>chrome://flags/#prompt-api-for-gemini-nano-multimodal-input</code>
         , then prepare the model. In another browser without Nano, the same

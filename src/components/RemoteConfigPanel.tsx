@@ -39,15 +39,16 @@ export function RemoteConfigPanel() {
   }
 
   return (
-    <section className="panel">
+    <section id="config" className="panel">
       <header className="panel-head">
         <div>
-          <p className="eyebrow">Feature 7 · Remote Config</p>
-          <h2>Mode + prompt knobs</h2>
-          <p className="lede">
+          <p className="eyebrow">Behind the scenes</p>
+          <h2>Remote Config</h2>
+          <p className="plain">Switch where each feature runs without redeploying.</p>
+          <details className="how"><summary>How it works</summary><p className="lede">
             Switch each feature’s <code>InferenceMode</code> (and optional
             prompt overrides) without redeploying — useful for the live demo.
-          </p>
+          </p></details>
         </div>
         <span className={`badge ${isRemoteConfigReady() ? "badge-device" : "badge-unknown"}`}>
           {isRemoteConfigReady() ? "fetched" : "defaults"}
@@ -71,14 +72,14 @@ export function RemoteConfigPanel() {
         </button>
       </div>
 
-      {note && <p className="hint">{note}</p>}
+      {note && <p className="hint tech">{note}</p>}
       {error && <p className="error">{error}</p>}
 
       {snap && (
         <pre className="binder-text">{JSON.stringify(snap, null, 2)}</pre>
       )}
 
-      <p className="hint">
+      <p className="hint tech">
         Console keys (optional): <code>mode_hello</code>,{" "}
         <code>mode_flyer</code>, <code>mode_outage</code>,{" "}
         <code>mode_checkin</code>, <code>mode_recap</code> — values{" "}

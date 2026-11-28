@@ -145,16 +145,17 @@ export function FamilyBoard() {
   }
 
   return (
-    <section className="panel">
+    <section id="board" className="panel">
       <header className="panel-head">
         <div>
-          <p className="eyebrow">Feature 2 · Family Board</p>
+          <p className="eyebrow">Family board</p>
           <h2>Notes, lists & events</h2>
-          <p className="lede">
+          <p className="plain">The fridge door, shared. Keeps working offline and syncs when Wi‑Fi returns.</p>
+          <details className="how"><summary>How it works</summary><p className="lede">
             Firestore with <code>persistentLocalCache</code> — works offline,
             syncs when the kitchen Wi‑Fi comes back. Demo data is the
             Clatterbucks only.
-          </p>
+          </p></details>
         </div>
         <span className={`badge ${mode === "sync" ? "badge-device" : "badge-unknown"}`}>
           {mode === "sync" ? "signed in · syncing" : "demo · local"}

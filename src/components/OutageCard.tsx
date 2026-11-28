@@ -104,16 +104,17 @@ export function OutageCard() {
   }
 
   return (
-    <section className="panel">
+    <section id="outage" className="panel">
       <header className="panel-head">
         <div>
-          <p className="eyebrow">Feature 4 · Outage Card</p>
-          <h2>Family binder (airplane mode)</h2>
-          <p className="lede">
+          <p className="eyebrow">When the Wi‑Fi’s out</p>
+          <h2>Family binder</h2>
+          <p className="plain">Where’s the shut‑off? The binder answers, even in airplane mode.</p>
+          <details className="how"><summary>How it works</summary><p className="lede">
             Household facts grounded in the binder. Inference mode{" "}
             <code>ONLY_ON_DEVICE</code> — if Nano isn’t here, Hearth refuses
             the cloud and you can still read the binder offline.
-          </p>
+          </p></details>
         </div>
         <InferenceBadge source={source} />
       </header>
@@ -187,7 +188,7 @@ export function OutageCard() {
         <pre className="binder-text">{DEMO_FAMILY.binderText}</pre>
       )}
 
-      <p className="hint">
+      <p className="hint tech">
         Demo tip: turn on airplane mode after preparing Nano — the board cache
         and binder still work; this card must not call the cloud.
       </p>
